@@ -6,7 +6,7 @@ from PIL import Image
 
 st.set_page_config(page_title="Plant Disease Detection", page_icon="🌿")
 st.title("🌿 Plant Disease Detection")
-st.caption("Tomato, Potato ও Bell Pepper পাতার রোগ শনাক্তকরণ (CNN)")
+st.caption("Leaf disease classification for Tomato, Potato and Bell Pepper using a CNN")
 
 IMG_SIZE = (128, 128)
 
@@ -22,7 +22,7 @@ model, class_names = load()
 def pretty(name):
     return name.replace("___", " - ").replace("_", " ")
 
-file = st.file_uploader("পাতার ছবি আপলোড করুন", type=["jpg", "jpeg", "png"])
+file = st.file_uploader("Upload a leaf image", type=["jpg", "jpeg", "png"])
 
 if file:
     img = Image.open(file).convert("RGB")
@@ -35,12 +35,12 @@ if file:
     conf = probs[top[0]] * 100
     st.success(f"Prediction: **{pretty(class_names[top[0]])}** ({conf:.1f}%)")
     if conf < 60:
-        st.warning("Confidence কম। পরিষ্কার, একটা পাতার ছবি দিলে ফল ভালো হয়।")
+        st.warning("Low confidence. Please upload a clear photo of a single leaf under even lighting.")
 
     st.subheader("Top 3 predictions")
     for i in top:
-        st.write(pretty(class_names[i]))
+        st.write(f"{pretty(class_names[i])}: **{probs[i]*100:.1f}%**")
         st.progress(float(probs[i]))
 
 st.markdown("---")
-st.caption("Limitation: মডেল শুধু ট্রেনিং-এর ১৫টা class চিনতে পারে।")
+st.caption("Limitation: the model only recognizes the 15 classes it was trained on (PlantVillage dataset). It does not provide treatment advice.")
